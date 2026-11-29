@@ -19,6 +19,7 @@ input,textarea,select{background:#1b080e;border:1px solid #3d1320;color:#fff;pad
 .chk{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;background:#ff2e63;color:#fff;border-radius:50%;font-size:11px;font-weight:700}
 .bdg{padding:2px 8px;border-radius:99px;font-size:10px;font-weight:800;text-transform:uppercase;color:#fff;background:linear-gradient(90deg,#8a0829,#ff2e63,#ff7597,#ff2e63);border:1px solid #ff8fab}
 .tag{padding:2px 7px;border-radius:8px;font-size:10px;font-weight:700;background:#330c18;color:#ff8fab;border:1px solid #59162b}
+.dot{width:8px;height:8px;border-radius:50%;background:#10b981;display:inline-block}
 .hdr{display:flex;align-items:center;justify-content:space-between;padding:13px 16px;background:#1b080e;border-bottom:1px solid #3d1320}
 .lnk{color:#ff2e63;background:none;border:none;font-size:15px;cursor:pointer;font-weight:500}
 .srch{padding:10px 14px;border-bottom:1px solid #3d1320;display:flex;gap:8px}
@@ -43,7 +44,7 @@ input,textarea,select{background:#1b080e;border:1px solid #3d1320;color:#fff;pad
   <div id="s1" class="scr act"><div class="auth"><div class="logo">Cherrygramm</div><input id="ph" type="tel" placeholder="Номер телефона"/><div id="e1" class="err"></div><button class="btn" onclick="goCode()">Получить код</button></div></div>
   <div id="s2" class="scr"><div class="auth"><div class="logo">Подтверждение</div><div id="sh" class="hint"></div><input id="cd" type="number" placeholder="Введите 4 цифры"/><div id="e2" class="err"></div><button class="btn" onclick="chkCode()">Подтвердить</button></div></div>
   <div id="s3" class="scr"><div class="auth"><div class="logo">Новый профиль</div><input id="nk" placeholder="Никнейм (напр. cherryk)"/><input id="un" placeholder="Username (напр. cherrka)"/><div id="e3" class="err"></div><button class="btn" onclick="mkProf()">Создать аккаунт</button></div></div>
-  <div id="s4" class="scr"><div class="hdr"><button class="lnk" onclick="openSettings()">Профиль</button><b>Cherrygramm</b><button class="lnk" onclick="sw('s7')">+ Создать</button></div><div class="srch"><input id="sq" placeholder="Поиск по @username..."/><button class="btn" style="padding:0 16px" onclick="fnd()">Найти</button></div><div id="lst" class="list"></div></div>
+  <div id="s4" class="scr"><div class="hdr"><button class="lnk" onclick="openSettings()">Профиль</button><b>Cherrygramm <span id="net-dot" class="dot" style="display:none"></span></b><button class="lnk" onclick="sw('s7')">+ Создать</button></div><div class="srch"><input id="sq" placeholder="Ввести @username друга или канала..."/><button class="btn" style="padding:0 16px" onclick="fnd()">Чат</button></div><div id="lst" class="list"></div></div>
   <div id="s5" class="scr"><div class="hdr"><button class="lnk" style="font-size:26px;line-height:1" onclick="opCh()">‹</button><div id="dt" style="display:flex;align-items:center;gap:6px;cursor:pointer" onclick="openTargetInfo()"></div><button class="lnk" onclick="openTargetInfo()">Инфо</button></div><div id="ms" class="msgs"></div><div id="bar-wrap" class="bar"><input id="mi" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')snd()"/><button class="btn" style="padding:0 16px" onclick="snd()">↑</button></div></div>
   <div id="s6" class="scr"><div class="hdr"><button class="lnk" onclick="opCh()">‹ Назад</button><b>Мой профиль</b><button class="lnk" onclick="out()">Выйти</button></div><div class="list"><div class="card" style="align-items:center;text-align:center"><div class="av av-lg" id="my-av-preview"></div><div id="my-name-badge" style="display:flex;align-items:center;gap:6px;justify-content:center;font-size:18px;font-weight:700"></div><div id="my-user-lbl" class="sub-text"></div><label class="btn-sec" style="display:inline-block;margin-top:4px">Выбрать фото аватарки<input type="file" accept="image/*" style="display:none" onchange="pickAvatar(event,'me')"/></label></div><div class="card"><label class="sub-text">Никнейм</label><input id="edit-nick" placeholder="Ваш ник"/><label class="sub-text">О себе (описание профиля)</label><textarea id="edit-bio" rows="3" placeholder="Напишите пару слов о себе..."></textarea><label class="row-sw"><span>Скрыть номер телефона от других</span><input type="checkbox" id="edit-hide" style="width:20px;height:20px"/></label><button class="btn" onclick="saveProfile()">Сохранить изменения</button></div></div></div>
   <div id="s7" class="scr"><div class="hdr"><button class="lnk" onclick="opCh()">‹ Отмена</button><b>Создать</b><span></span></div><div class="list"><div class="card" style="align-items:center"><div class="av av-lg" id="room-av-preview">+</div><label class="btn-sec">Загрузить аватарку<input type="file" accept="image/*" style="display:none" onchange="pickAvatar(event,'room')"/></label></div><div class="card"><label class="sub-text">Тип чата</label><select id="room-type"><option value="group">Группа (пишут все участники)</option><option value="channel">Канал (посты публикует только создатель)</option><option value="community">Сообщество (общий чат по интересам)</option></select><input id="room-title" placeholder="Название"/><input id="room-user" placeholder="Уникальный @username (латиница)"/><textarea id="room-desc" rows="2" placeholder="Описание..."></textarea><div id="e7" class="err"></div><button class="btn" onclick="createRoom()">Создать</button></div></div></div>
@@ -53,29 +54,165 @@ input,textarea,select{background:#1b080e;border:1px solid #3d1320;color:#fff;pad
 const URL="https://supabase.co";
 const KEY="sb_publishable_AgTeJuvGblTDTYrVCh-ATg_wNOL5vUJ";
 const HD={"apikey":KEY,"Authorization":"Bearer "+KEY,"Content-Type":"application/json","Prefer":"return=representation"};
-let code="",ph="",me=null,target=null,tmr=null,lastHash="",tempRoomAv="";
+let code="",ph="",me=null,pt=null,tmr=null,snap="",repTo=null,rcts={};
+
 const sw=i=>{document.querySelectorAll(".scr").forEach(x=>x.classList.remove("act"));document.getElementById(i).classList.add("act")};
-const esc=s=>String(s||"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
-function bdg(n,u){return(String(n).trim().toLowerCase()==="cherryk"&&String(u).trim().replace(/^@/,"").toLowerCase()==="cherrka")?' <span class="chk">✓</span> <span class="bdg">creator</span>':""}
-function avHTML(av,l,lg=false){const c=lg?"av av-lg":"av";return(av&&av.startsWith("data:image"))?'<div class="'+c+'"><img src="'+av+'"/></div>':'<div class="'+c+'">'+esc((l||"?").charAt(0).toUpperCase())+'</div>'}
-function pickAvatar(e,m){const f=e.target.files.item(0);if(!f)return;const r=new FileReader();r.onload=ev=>{const i=new Image();i.onload=()=>{const c=document.createElement("canvas");c.width=180;c.height=180;const x=c.getContext("2d"),s=Math.min(i.width,i.height);x.drawImage(i,(i.width-s)/2,(i.height-s)/2,s,s,0,0,180,180);const u=c.toDataURL("image/jpeg",0.75);if(m==="me"){me.avatar=u;document.getElementById("my-av-preview").innerHTML='<img src="'+u+'"/>'}else{tempRoomAv=u;document.getElementById("room-av-preview").innerHTML='<img src="'+u+'"/>'}};i.src=ev.target.result};r.readAsDataURL(f)}
-async function api(p,o={}){const r=await fetch(URL+p,{...o,headers:HD});const t=await r.text();const d=t?JSON.parse(t):null;if(!r.ok)throw d||{message:"Ошибка сети"};return d}
-function goCode(){ph=document.getElementById("ph").value.trim();if(ph.length<4)return document.getElementById("e1").textContent="Введите номер телефона";document.getElementById("e1").textContent="";code=String(Math.floor(1000+Math.random()*9000));document.getElementById("sh").innerHTML="Ваш код подтверждения: <b>"+code+"</b>";sw("s2")}
-async function chkCode(){if(document.getElementById("cd").value.trim()!==code)return document.getElementById("e2").textContent="Неверный код";document.getElementById("e2").textContent="Вход...";try{const w=await api("/users?phone=eq."+encodeURIComponent(ph)+"&select=*");document.getElementById("e2").textContent="";if(w&&w.length){me=w.at(0);localStorage.setItem("cg",JSON.stringify(me));opCh()}else sw("s3")}catch(e){document.getElementById("e2").textContent=e.message||"Ошибка подключения"}}
-async function mkProf(){const n=document.getElementById("nk").value.trim(),u=document.getElementById("un").value.trim().replace(/^@/,"");if(!n||!/^[a-zA-Z0-9_]{3,20}$/.test(u))return document.getElementById("e3").textContent="Ник и username (3-20 лат. символов)";document.getElementById("e3").textContent="Проверка...";try{const w=await api("/users",{method:"POST",body:JSON.stringify({phone:ph,nickname:n,username:u,avatar:"",bio:"",hide_phone:false})});me=w.at(0);localStorage.setItem("cg",JSON.stringify(me));opCh()}catch(e){document.getElementById("e3").textContent=(e.code==="23505"||String(e.message).includes("duplicate"))?"Этот username уже занят!":(e.message||"Ошибка")}}
-function openSettings(){document.getElementById("my-av-preview").innerHTML=me.avatar?'<img src="'+me.avatar+'"/>':esc(me.nickname.charAt(0).toUpperCase());document.getElementById("my-name-badge").innerHTML=esc(me.nickname)+bdg(me.nickname,me.username);document.getElementById("my-user-lbl").textContent="@"+me.username+" • "+me.phone;document.getElementById("edit-nick").value=me.nickname;document.getElementById("edit-bio").value=me.bio||"";document.getElementById("edit-hide").checked=!!me.hide_phone;sw("s6")}
-async function saveProfile(){const nick=document.getElementById("edit-nick").value.trim(),bio=document.getElementById("edit-bio").value.trim(),hide_phone=document.getElementById("edit-hide").checked;if(!nick)return alert("Никнейм не может быть пустым");try{const w=await api("/users?id=eq."+me.id,{method:"PATCH",body:JSON.stringify({nickname:nick,bio,hide_phone,avatar:me.avatar||""})});if(w&&w.length){me=w.at(0);localStorage.setItem("cg",JSON.stringify(me))}alert("Профиль обновлён!");opCh()}catch(e){alert("Ошибка сохранения: "+e.message)}}
-async function createRoom(){const type=document.getElementById("room-type").value,title=document.getElementById("room-title").value.trim(),username=document.getElementById("room-user").value.trim().replace(/^@/,""),description=document.getElementById("room-desc").value.trim();if(!title||!/^[a-zA-Z0-9_]{3,20}$/.test(username))return document.getElementById("e7").textContent="Название и @username (3-20 лат. букв)";try{const w=await api("/rooms",{method:"POST",body:JSON.stringify({type,title,username,description,avatar:tempRoomAv,owner:me.username.toLowerCase()})});tempRoomAv="";document.getElementById("room-title").value="";document.getElementById("room-user").value="";document.getElementById("room-desc").value="";openRoom(w.at(0))}catch(e){document.getElementById("e7").textContent=(e.code==="23505")?"Этот @username уже занят!":e.message}}
-const typeLabel={group:"Группа",channel:"Канал",community:"Сообщество"};
-async function opCh(){if(tmr)clearInterval(tmr);sw("s4");const l=document.getElementById("lst");l.innerHTML="<p style='padding:20px;text-align:center;color:#b88a96'>Загрузка...</p>";try{const res=await Promise.all([api("/users?id=neq."+me.id+"&select=*&order=created_at.desc"),api("/rooms?select=*&order=created_at.desc")]);const users=res.at(0),rooms=res.at(1);l.innerHTML="";if((!users||!users.length)&&(!rooms||!rooms.length)){l.innerHTML="<p style='padding:24px;text-align:center;color:#b88a96'>Пока пусто. Создайте группу/канал или пригласите друга по ссылке!</p>";return}(rooms||[]).forEach(r=>{const d=document.createElement("div");d.className="item";d.onclick=()=>openRoom(r);d.innerHTML=avHTML(r.avatar,r.title)+'<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px"><b>'+esc(r.title)+'</b><span class="tag">'+typeLabel[r.type]+'</span></div><div class="sub-text">@'+esc(r.username)+'</div></div>';l.appendChild(d)});(users||[]).forEach(p=>{const d=document.createElement("div");d.className="item";d.onclick=()=>openUserChat(p);d.innerHTML=avHTML(p.avatar,p.nickname)+'<div style="flex:1;min-width:0"><div style="display:flex;align-items:center;gap:6px"><b>'+esc(p.nickname)+'</b>'+bdg(p.nickname,p.username)+'</div><div class="sub-text">@'+esc(p.username)+'</div></div>';l.appendChild(d)})}catch(e){l.innerHTML="<p style='padding:20px;text-align:center;color:#ff6b8b'>Ошибка загрузки списка</p>"}}
-async function fnd(){const q=document.getElementById("sq").value.trim().replace(/^@/,"");if(!q)return;const res=await Promise.all([api("/users?username=ilike."+encodeURIComponent(q)+"&select=*"),api("/rooms?username=ilike."+encodeURIComponent(q)+"&select=*")]);const u=res.at(0),r=res.at(1);if(r&&r.length){document.getElementById("sq").value="";return openRoom(r.at(0))}if(u&&u.length&&u.at(0).id!==me.id){document.getElementById("sq").value="";return openUserChat(u.at(0))}alert("Ничего не найдено по @"+q)}
-function openUserChat(u){target={kind:"user",data:u};lastHash="";document.getElementById("dt").innerHTML="<b>"+esc(u.nickname)+"</b>"+bdg(u.nickname,u.username);document.getElementById("bar-wrap").style.display="flex";sw("s5");loadMsgs();if(tmr)clearInterval(tmr);tmr=setInterval(loadMsgs,1500)}
-function openRoom(r){target={kind:"room",data:r};lastHash="";document.getElementById("dt").innerHTML="<b>"+esc(r.title)+"</b> <span class='tag'>"+typeLabel[r.type]+"</span>";document.getElementById("bar-wrap").style.display=(r.type!=="channel"||r.owner===me.username.toLowerCase())?"flex":"none";sw("s5");loadMsgs();if(tmr)clearInterval(tmr);tmr=setInterval(loadMsgs,1500)}
-async function loadMsgs(){if(!target)return;const a=me.username.toLowerCase();let data=[];if(target.kind==="user"){const b=target.data.username.toLowerCase();data=await api("/messages?or="+encodeURIComponent("(and(sender.eq."+a+",receiver.eq."+b+"),and(sender.eq."+b+",receiver.eq."+a+"))")+"&order=created_at.asc")}else{data=await api("/messages?receiver=eq."+encodeURIComponent("room:"+target.data.username.toLowerCase())+"&order=created_at.asc")}const h=JSON.stringify((data||[]).map(x=>x.id));if(h===lastHash)return;lastHash=h;const box=document.getElementById("ms");box.innerHTML="";(data||[]).forEach(m=>{const isMe=m.sender.toLowerCase()===a,d=document.createElement("div");d.className="b "+(isMe?"me":"th");const st=(target.kind==="room"&&target.data.type!=="channel"&&!isMe)?'<div class="b-sender">@'+esc(m.sender)+'</div>':"";d.innerHTML=st+esc(m.text);box.appendChild(d)});box.scrollTop=box.scrollHeight}
-async function snd(){const i=document.getElementById("mi"),t=i.value.trim();if(!t||!target)return;i.value="";await api("/messages",{method:"POST",body:JSON.stringify({sender:me.username.toLowerCase(),receiver:target.kind==="user"?target.data.username.toLowerCase():("room:"+target.data.username.toLowerCase()),text:t})});await loadMsgs()}
-function openTargetInfo(){const b=document.getElementById("info-body");if(target.kind==="user"){const u=target.data;b.innerHTML='<div class="card" style="align-items:center;text-align:center">'+avHTML(u.avatar,u.nickname,true)+'<div style="display:flex;align-items:center;gap:6px;font-size:19px;font-weight:700">'+esc(u.nickname)+bdg(u.nickname,u.username)+'</div><div class="sub-text">@'+esc(u.username)+'</div></div><div class="card"><div><div class="sub-text">О себе</div><div style="margin-top:4px">'+(u.bio?esc(u.bio):"Описание не заполнено")+'</div></div><div><div class="sub-text">Телефон</div><div style="margin-top:4px">'+(u.hide_phone?"Скрыт настройками приватности":esc(u.phone))+'</div></div></div>'}else{const r=target.data;b.innerHTML='<div class="card" style="align-items:center;text-align:center">'+avHTML(r.avatar,r.title,true)+'<div style="font-size:19px;font-weight:700">'+esc(r.title)+'</div><div class="sub-text">@'+esc(r.username)+' • '+typeLabel[r.type]+'</div></div><div class="card"><div><div class="sub-text">Описание</div><div style="margin-top:4px">'+(r.description?esc(r.description):"Без описания")+'</div></div><div><div class="sub-text">Создатель</div><div style="margin-top:4px">@'+esc(r.owner)+'</div></div></div>'}sw("s8")}
-const out=()=>{if(tmr)clearInterval(tmr);localStorage.removeItem("cg");sw("s1")};
-window.onload=()=>{const s=localStorage.getItem("cg");if(s){me=JSON.parse(s);opCh()}};
+const bdg=(n,u)=>(n.trim().toLowerCase()==="cherryk"&&u.trim().replace(/^@/,"").toLowerCase()==="cherrka")?' <span class="chk">✓</span> <span class="bdg">🍒 creator</span>':"";
+
+function togThm(){
+  const l=document.body.classList.toggle("light");
+  localStorage.setItem("cg_thm",l?"1":"0");
+  document.getElementById("thm1").textContent=l?"🌙":"☀️";
+  document.getElementById("thm2").textContent=l?"🌙":"☀️";
+}
+
+async function api(p,o={}){
+  const r=await fetch(URL+p,{...o,headers:HD});
+  const t=await r.text();
+  const d=t?JSON.parse(t):null;
+  if(!r.ok)throw d||{message:"Ошибка сети"};
+  return d;
+}
+
+function goCode(){
+  ph=document.getElementById("ph").value.trim();
+  if(ph.length<4)return document.getElementById("e1").textContent="Введите номер";
+  document.getElementById("e1").textContent="";
+  code=String(Math.floor(1000+Math.random()*9000));
+  document.getElementById("sh").innerHTML="Код из SMS: <b>"+code+"</b>";
+  sw("s2");
+}
+
+async function chkCode(){
+  if(document.getElementById("cd").value.trim()!==code)return document.getElementById("e2").textContent="Неверный код";
+  document.getElementById("e2").textContent="Вход...";
+  try{
+    const rows=await api("/users?phone=eq."+encodeURIComponent(ph)+"&select=*");
+    document.getElementById("e2").textContent="";
+    if(rows&&rows.length){me=rows;localStorage.setItem("cg",JSON.stringify(me));opCh();}
+    else sw("s3");
+  }catch(e){document.getElementById("e2").textContent=e.message;}
+}
+
+async function mkProf(){
+  const n=document.getElementById("nk").value.trim(),u=document.getElementById("un").value.trim().replace(/^@/,"");
+  if(!n||!/^[a-zA-Z0-9_]{3,20}$/.test(u))return document.getElementById("e3").textContent="Ник и username (3-20 лат. букв)";
+  document.getElementById("e3").textContent="Сохранение...";
+  try{
+    const rows=await api("/users",{method:"POST",body:JSON.stringify({phone:ph,nickname:n,username:u})});
+    me=rows;localStorage.setItem("cg",JSON.stringify(me));opCh();
+  }catch(e){
+    document.getElementById("e3").textContent=(e.code==="23505"||String(e.message).includes("duplicate"))?"Юзернейм @"+u+" уже занят!":e.message;
+  }
+}
+
+async function opCh(){
+  if(tmr)clearInterval(tmr);
+  sw("s4");
+  const l=document.getElementById("lst");
+  l.innerHTML="<p style='padding:20px;text-align:center;color:var(--mut)'>Загрузка...</p>";
+  try{
+    const data=await api("/users?id=neq."+me.id+"&select=*&order=created_at.desc");
+    l.innerHTML=data&&data.length?"":"<p style='padding:24px;text-align:center;color:var(--mut)'>Пока никого нет. Скиньте ссылку другу!</p>";
+    (data||[]).forEach(p=>{
+      const d=document.createElement("div");d.className="item";d.onclick=()=>opDlg(p);
+      d.innerHTML='<div class="av">'+p.nickname.toUpperCase()+'</div><div><b>'+p.nickname+'</b>'+bdg(p.nickname,p.username)+'<div style="font-size:13px;color:var(--mut)">@'+p.username+'</div></div>';
+      l.appendChild(d);
+    });
+  }catch(e){l.innerHTML="<p style='padding:20px;text-align:center;color:#ff4d6d'>Ошибка загрузки</p>";}
+}
+
+async function fnd(){
+  const q=document.getElementById("sq").value.trim().replace(/^@/,"");
+  if(!q)return;
+  const rows=await api("/users?username=ilike."+encodeURIComponent(q)+"&select=*");
+  if(!rows||!rows.length||rows.id===me.id)return showPop("<b>Не найдено</b><p style='color:var(--mut)'>Пользователь @"+q+" ещё не зарегистрирован</p>");
+  document.getElementById("sq").value="";
+  opDlg(rows);
+}
+
+async function opDlg(p){
+  pt=p;snap="";clrRep();
+  document.getElementById("dt").innerHTML="<b>"+p.nickname+"</b>"+bdg(p.nickname,p.username);
+  sw("s5");
+  await loadMsgs();
+  if(tmr)clearInterval(tmr);
+  tmr=setInterval(loadMsgs,1500);
+}
+
+async function loadMsgs(){
+  if(!pt)return;
+  const a=me.username.toLowerCase(),b=pt.username.toLowerCase();
+  const q=encodeURIComponent(`(and(sender.eq.${a},receiver.eq.${b}),and(sender.eq.${b},receiver.eq.${a}))`);
+  const data=await api("/messages?or="+q+"&order=created_at.asc");
+  const curSnap=JSON.stringify(data)+JSON.stringify(rcts);
+  if(curSnap===snap)return;
+  snap=curSnap;
+  const box=document.getElementById("ms");
+  box.innerHTML="";
+  (data||[]).forEach(m=>{
+    const isMe=m.sender.toLowerCase()===a;
+    const isStk=m.text==="🍒";
+    const d=document.createElement("div");
+    d.className="b "+(isMe?"me":"th")+(isStk?" stk":"");
+    const tm=m.created_at?new Date(m.created_at).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+    let body=m.text;
+    if(body.startsWith("↩ ")){
+      const pts=body.split("\n");
+      body='<div class="qte">'+pts.slice(2)+'</div>'+pts.slice(1).join("\n");
+    }else{
+      const p=document.createElement("span");p.textContent=body;body=p.innerHTML;
+    }
+    const rc=rcts[m.id]?'<div class="rct">'+rcts[m.id]+'</div>':"";
+    d.innerHTML=body+rc+(isStk?"":'<div class="meta"><span>'+tm+'</span>'+(isMe?'<span>✓✓</span>':'')+'</div>');
+    d.onclick=()=>msgMenu(m);
+    box.appendChild(d);
+  });
+  box.scrollTop=box.scrollHeight;
+}
+
+function msgMenu(m){
+  const clean=m.text.startsWith("↩ ")?m.text.split("\n").slice(1).join(" "):m.text;
+  showPop(
+    '<div class="rrow">'+["🍒","❤️","🔥","😭","👍"].map(e=>'<span style="cursor:pointer" onclick="setRct(\''+m.id+'\',\''+e+'\')">'+e+'</span>').join("")+'</div>'+
+    '<button class="btn" onclick="setRep(\''+clean.replace(/'/g,"")+'\')">↩ Ответить</button>'
+  );
+}
+
+function setRct(id,e){rcts[id]=rcts[id]===e?"":e;snap="";closePop();loadMsgs();}
+function setRep(t){repTo=t.slice(0,35);document.getElementById("rtxt").textContent="↩ "+repTo;document.getElementById("rbar").style.display="flex";closePop();document.getElementById("mi").focus();}
+function clrRep(){repTo=null;document.getElementById("rbar").style.display="none";}
+
+async function snd(custom){
+  const i=document.getElementById("mi");
+  let t=custom||i.value.trim();
+  if(!t||!pt)return;
+  if(repTo&&!custom)t="↩ "+repTo+"\n"+t;
+  i.value="";clrRep();
+  await api("/messages",{method:"POST",body:JSON.stringify({sender:me.username.toLowerCase(),receiver:pt.username.toLowerCase(),text:t})});
+  await loadMsgs();
+}
+const sndStk=()=>snd("🍒");
+
+function openProf(){
+  showPop(
+    '<div class="av" style="margin:0 auto;width:64px;height:64px;font-size:26px">'+me.nickname.toUpperCase()+'</div>'+
+    '<div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:18px"><b>'+me.nickname+'</b>'+bdg(me.nickname,me.username)+'</div>'+
+    '<div style="color:var(--mut)">@'+me.username+' • '+me.phone+'</div>'+
+    '<button class="btn" onclick="closePop()">Закрыть</button>'
+  );
+}
+
+function showPop(h){document.getElementById("pcard").innerHTML=h;document.getElementById("pop").style.display="flex";}
+function closePop(){document.getElementById("pop").style.display="none";}
+const out=()=>{if(tmr)clearInterval(tmr);localStorage.removeItem("cg");sw("s1");};
+
+window.onload=()=>{
+  if(localStorage.getItem("cg_thm")==="1")togThm();
+  const s=localStorage.getItem("cg");
+  if(s){me=JSON.parse(s);opCh();}
+};
 </script>
 </body>
 </html>
+
