@@ -7,7 +7,7 @@
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:-apple-system,sans-serif}
 body{background:#050102;color:#fff0f4;display:flex;justify-content:center;min-height:100vh}
-.app{width:100%;max-width:430px;height:100vh;background:#0e0407;border:1px solid #3d1320;display:flex;flex-direction:column;overflow:hidden}
+.app{width:100%;max-width:430px;height:100vh;background:#0e0407;border:1px solid #3d1320;display:flex;flex-direction:column;overflow:hidden;position:relative}
 .scr{display:none;flex-direction:column;height:100%}.scr.act{display:flex}
 .auth{padding:36px 24px;display:flex;flex-direction:column;justify-content:center;height:100%;gap:16px}
 .logo{text-align:center;font-size:28px;font-weight:800;color:#ff2e63}
@@ -15,19 +15,26 @@ input{background:#1b080e;border:1px solid #3d1320;color:#fff;padding:14px;border
 .btn{background:linear-gradient(135deg,#ff2e63,#d91e48);color:#fff;border:none;padding:15px;border-radius:14px;font-size:16px;font-weight:600;cursor:pointer}
 .err{color:#ff6b8b;font-size:13px;text-align:center;min-height:18px}
 .hint{background:#2a0d16;border:1px dashed #d91e48;padding:10px;border-radius:12px;font-size:13px;color:#ffb3c6;text-align:center}
-.chk{display:inline-flex;align-items:center;justify-content:center;width:17px;height:17px;background:#ff2e63;color:#fff;border-radius:50%;font-size:11px;font-weight:700}
-.bdg{padding:2px 8px;border-radius:99px;font-size:10px;font-weight:800;text-transform:uppercase;color:#fff;background:linear-gradient(90deg,#8a0829,#ff2e63,#ff7597,#ff2e63);border:1px solid #ff8fab;box-shadow:0 0 10px rgba(255,46,99,.6)}
+.chk{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;background:#ff2e63;color:#fff;border-radius:50%;font-size:11px;font-weight:700}
+.bdg{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:99px;font-size:10px;font-weight:800;text-transform:uppercase;color:#fff;background:linear-gradient(90deg,#8a0829,#ff2e63,#ff7597,#ff2e63);border:1px solid #ff8fab;box-shadow:0 0 12px rgba(255,46,99,.6)}
 .hdr{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:#1b080e;border-bottom:1px solid #3d1320}
 .lnk{color:#ff2e63;background:none;border:none;font-size:15px;cursor:pointer}
+.ibtn{width:26px;height:26px;border-radius:50%;border:1.5px solid #ff2e63;color:#ff2e63;background:none;font-weight:700;cursor:pointer}
 .srch{padding:10px 16px;border-bottom:1px solid #3d1320;display:flex;gap:8px}
 .list{flex:1;overflow-y:auto}
 .item{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #260a13;cursor:pointer}
 .av{width:46px;height:46px;border-radius:50%;background:#6e122b;border:1.5px solid #d91e48;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;flex-shrink:0}
-.msgs{flex:1;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;background:radial-gradient(circle at top, #1f070f 0%, #0e0407 70%)}
+.msgs{flex:1;padding:16px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
 .b{max-width:75%;padding:10px 15px;border-radius:18px;font-size:16px;word-wrap:break-word}
 .me{align-self:flex-end;background:linear-gradient(135deg,#ff2e63,#d91e48);border-bottom-right-radius:4px}
 .th{align-self:flex-start;background:#2a0d16;border:1px solid #3d1320;border-bottom-left-radius:4px}
 .bar{display:flex;gap:8px;padding:10px 14px;background:#1b080e;border-top:1px solid #3d1320}
+.mbg{position:absolute;inset:0;background:rgba(5,1,2,.82);backdrop-filter:blur(8px);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.mbg.open{display:flex}
+.pcard{width:100%;max-width:330px;background:linear-gradient(180deg,#260b14,#140509);border:1px solid #59182c;border-radius:24px;padding:24px 20px;text-align:center;box-shadow:0 15px 40px rgba(217,30,72,.35);display:flex;flex-direction:column;align-items:center;gap:12px}
+.pav{width:74px;height:74px;border-radius:50%;background:linear-gradient(135deg,#ff2e63,#7a0c26);border:2px solid #ff8fab;display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800}
+.pbox{width:100%;background:#1b080e;border:1px solid #3d1320;border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.prow{display:flex;justify-content:space-between;align-items:center}
 </style>
 </head>
 <body>
@@ -35,171 +42,40 @@ input{background:#1b080e;border:1px solid #3d1320;color:#fff;padding:14px;border
   <div id="s1" class="scr act"><div class="auth"><div class="logo">🍒 Cherrygramm</div><input id="ph" type="tel" placeholder="Номер телефона"/><div id="e1" class="err"></div><button class="btn" onclick="goCode()">Получить код</button></div></div>
   <div id="s2" class="scr"><div class="auth"><div class="logo">🔐 Код из SMS</div><div id="sh" class="hint"></div><input id="cd" type="number" placeholder="4 цифры"/><div id="e2" class="err"></div><button class="btn" onclick="chkCode()">Подтвердить</button></div></div>
   <div id="s3" class="scr"><div class="auth"><div class="logo">✨ Профиль</div><input id="nk" placeholder="Никнейм (напр. cherryk)"/><input id="un" placeholder="Username (напр. cherrka)"/><div id="e3" class="err"></div><button class="btn" onclick="mkProf()">Готово</button></div></div>
-  <div id="s4" class="scr"><div class="hdr"><button class="lnk" onclick="out()">Выйти</button><b>Cherrygramm</b><button class="lnk" onclick="meInfo()">ℹ️</button></div><div class="srch"><input id="sq" placeholder="Поиск @username..."/><button class="btn" style="padding:0 14px" onclick="fnd()">Чат</button></div><div id="lst" class="list"></div></div>
+  <div id="s4" class="scr"><div class="hdr"><button class="lnk" onclick="out()">Выйти</button><b>Cherrygramm</b><button class="ibtn" onclick="meInfo()">i</button></div><div class="srch"><input id="sq" placeholder="Поиск @username..."/><button class="btn" style="padding:0 14px" onclick="fnd()">Чат</button></div><div id="lst" class="list"></div></div>
   <div id="s5" class="scr"><div class="hdr"><button class="lnk" style="font-size:24px" onclick="opCh()">‹</button><div id="dt" style="display:flex;align-items:center;gap:6px"></div><span>🍒</span></div><div id="ms" class="msgs"></div><div class="bar"><input id="mi" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')snd()"/><button class="btn" style="padding:0 16px" onclick="snd()">↑</button></div></div>
+  <div id="pm" class="mbg" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="pcard">
+      <div class="pav" id="pm-av">C</div>
+      <div id="pm-nm" style="display:flex;align-items:center;gap:6px;font-size:20px;font-weight:800"></div>
+      <div class="pbox">
+        <div class="prow"><span style="color:#b88a96">Username</span><b id="pm-un" style="color:#ff5e84"></b></div>
+        <div class="prow"><span style="color:#b88a96">Телефон</span><span id="pm-ph"></span></div>
+        <div class="prow"><span style="color:#b88a96">Статус</span><span id="pm-st"></span></div>
+      </div>
+      <button class="btn" style="width:100%;padding:12px" onclick="document.getElementById('pm').classList.remove('open')">Закрыть</button>
+    </div>
+  </div>
 </div>
-
 <script>
-let code="", ph="", me=null, pt=null, tmr=null;
-
-function sw(id) {
-  document.querySelectorAll(".scr").forEach(x => x.classList.remove("act"));
-  const el = document.getElementById(id);
-  if(el) el.classList.add("act");
-}
-
-function bdg(n, u) {
-  const isC = n.trim().toLowerCase() === "cherryk" && u.trim().replace(/^@/, "").toLowerCase() === "cherrka";
-  return isC ? ' <span class="chk">✓</span> <span class="bdg">🍒 creator</span>' : "";
-}
-
-function getLocalUsers() {
-  const u = localStorage.getItem("cg_u");
-  return u ? JSON.parse(u) : [{phone:"123",nickname:"Друг",username:"friend"}];
-}
-
-function getLocalMsgs() {
-  const m = localStorage.getItem("cg_m");
-  return m ? JSON.parse(m) : [];
-}
-
-function goCode() {
-  ph = document.getElementById("ph").value.trim();
-  if (ph.length < 3) {
-    document.getElementById("e1").textContent = "Введите корректный номер";
-    return;
-  }
-  document.getElementById("e1").textContent = "";
-  code = String(Math.floor(1000 + Math.random() * 9000));
-  document.getElementById("sh").innerHTML = "Код из SMS: <b>" + code + "</b>";
-  sw("s2");
-}
-
-function chkCode() {
-  const inputCode = document.getElementById("cd").value.trim();
-  if (inputCode !== code) {
-    document.getElementById("e2").textContent = "Неверный код";
-    return;
-  }
-  document.getElementById("e2").textContent = "";
-  const users = getLocalUsers();
-  const found = users.find(x => x.phone === ph);
-  if (found) {
-    me = found;
-    localStorage.setItem("cg_cur", JSON.stringify(me));
-    opCh();
-  } else {
-    sw("s3");
-  }
-}
-
-function mkProf() {
-  const n = document.getElementById("nk").value.trim();
-  const u = document.getElementById("un").value.trim().replace(/^@/, "");
-  if (!n || !/^[a-zA-Z0-9_]{3,20}$/.test(u)) {
-    document.getElementById("e3").textContent = "Имя и username (3-20 лат. букв)";
-    return;
-  }
-  const users = getLocalUsers();
-  if (users.some(x => x.username.toLowerCase() === u.toLowerCase())) {
-    document.getElementById("e3").textContent = "Этот username уже занят!";
-    return;
-  }
-  document.getElementById("e3").textContent = "";
-  me = { phone: ph, nickname: n, username: u };
-  users.push(me);
-  localStorage.setItem("cg_u", JSON.stringify(users));
-  localStorage.setItem("cg_cur", JSON.stringify(me));
-  opCh();
-}
-
-function opCh() {
-  if (tmr) clearInterval(tmr);
-  sw("s4");
-  const l = document.getElementById("lst");
-  l.innerHTML = "";
-  const users = getLocalUsers().filter(x => x.username.toLowerCase() !== me.username.toLowerCase());
-  if (!users.length) {
-    l.innerHTML = "<p style='padding:20px;text-align:center;color:#b88a96'>Пока контактов нет. Напишите @username друга выше!</p>";
-    return;
-  }
-  users.forEach(p => {
-    const d = document.createElement("div");
-    d.className = "item";
-    d.onclick = () => opDlg(p);
-    d.innerHTML = '<div class="av">' + p.nickname[0].toUpperCase() + '</div><div><b>' + p.nickname + '</b>' + bdg(p.nickname, p.username) + '<div style="font-size:13px;color:#b88a96">@' + p.username + '</div></div>';
-    l.appendChild(d);
-  });
-}
-
-function fnd() {
-  const q = document.getElementById("sq").value.trim().replace(/^@/,"").toLowerCase();
-  if (!q) return;
-  const users = getLocalUsers();
-  const target = users.find(x => x.username.toLowerCase() === q);
-  if (!target || target.username.toLowerCase() === me.username.toLowerCase()) {
-    alert("Пользователь @" + q + " не зарегистрирован на этом устройстве. Вы можете общаться с пользователем @friend для теста.");
-    return;
-  }
-  document.getElementById("sq").value = "";
-  opDlg(target);
-}
-
-function opDlg(p) {
-  pt = p;
-  document.getElementById("dt").innerHTML = "<b>" + p.nickname + "</b>" + bdg(p.nickname, p.username);
-  sw("s5");
-  loadMsgs();
-  if (tmr) clearInterval(tmr);
-  tmr = setInterval(loadMsgs, 1000);
-}
-
-function loadMsgs() {
-  if (!pt) return;
-  const box = document.getElementById("ms");
-  const all = getLocalMsgs();
-  const filtered = all.filter(m => 
-    (m.s.toLowerCase() === me.username.toLowerCase() && m.r.toLowerCase() === pt.username.toLowerCase()) ||
-    (m.s.toLowerCase() === pt.username.toLowerCase() && m.r.toLowerCase() === me.username.toLowerCase())
-  );
-  box.innerHTML = "";
-  filtered.forEach(m => {
-    const d = document.createElement("div");
-    d.className = "b " + (m.s.toLowerCase() === me.username.toLowerCase() ? "me" : "th");
-    d.textContent = m.t;
-    box.appendChild(d);
-  });
-  box.scrollTop = box.scrollHeight;
-}
-
-function snd() {
-  const i = document.getElementById("mi");
-  const text = i.value.trim();
-  if (!text || !pt) return;
-  i.value = "";
-  const all = getLocalMsgs();
-  all.push({ s: me.username.toLowerCase(), r: pt.username.toLowerCase(), t: text });
-  localStorage.setItem("cg_m", JSON.stringify(all));
-  loadMsgs();
-}
-
-function meInfo() {
-  alert("Ваш аккаунт:\nНик: " + me.nickname + "\nЮзернейм: @" + me.username + bdg(me.nickname, me.username));
-}
-
-function out() {
-  if (tmr) clearInterval(tmr);
-  localStorage.removeItem("cg_cur");
-  sw("s1");
-}
-
-window.onload = () => {
-  const saved = localStorage.getItem("cg_cur");
-  if (saved) {
-    me = JSON.parse(saved);
-    opCh();
-  }
-};
+let code="",ph="",me=null,pt=null,tmr=null;
+const sw=i=>{document.querySelectorAll(".scr").forEach(x=>x.classList.remove("act"));document.getElementById(i).classList.add("act")};
+const isCr=(n,u)=>n.trim().toLowerCase()==="cherryk"&&u.trim().replace(/^@/,"").toLowerCase()==="cherrka";
+const bdg=(n,u)=>isCr(n,u)?' <span class="chk">✓</span> <span class="bdg">🍒 creator</span>':"";
+const getU=()=>JSON.parse(localStorage.getItem("cg_u")||'[{"phone":"123","nickname":"Друг","username":"friend"}]');
+const getM=()=>JSON.parse(localStorage.getItem("cg_m")||"[]");
+function goCode(){ph=document.getElementById("ph").value.trim();if(ph.length<3)return document.getElementById("e1").textContent="Введите номер";document.getElementById("e1").textContent="";code=String(Math.floor(1000+Math.random()*9000));document.getElementById("sh").innerHTML="Код из SMS: <b>"+code+"</b>";sw("s2")}
+function chkCode(){if(document.getElementById("cd").value.trim()!==code)return document.getElementById("e2").textContent="Неверный код";const f=getU().find(x=>x.phone===ph);if(f){me=f;localStorage.setItem("cg_cur",JSON.stringify(me));opCh()}else sw("s3")}
+function mkProf(){const n=document.getElementById("nk").value.trim(),u=document.getElementById("un").value.trim().replace(/^@/,"");if(!n||!/^[a-zA-Z0-9_]{3,20}$/.test(u))return document.getElementById("e3").textContent="Ник и username (3-20 лат. букв)";const us=getU();if(us.some(x=>x.username.toLowerCase()===u.toLowerCase()))return document.getElementById("e3").textContent="Этот username уже занят!";me={phone:ph,nickname:n,username:u};us.push(me);localStorage.setItem("cg_u",JSON.stringify(us));localStorage.setItem("cg_cur",JSON.stringify(me));opCh()}
+function opCh(){if(tmr)clearInterval(tmr);sw("s4");const l=document.getElementById("lst");l.innerHTML="";getU().filter(x=>x.username.toLowerCase()!==me.username.toLowerCase()).forEach(p=>{const d=document.createElement("div");d.className="item";d.onclick=()=>opDlg(p);d.innerHTML='<div class="av">'+p.nickname.toUpperCase()+'</div><div><b>'+p.nickname+'</b>'+bdg(p.nickname,p.username)+'<div style="font-size:13px;color:#b88a96">@'+p.username+'</div></div>';l.appendChild(d)})}
+function fnd(){const q=document.getElementById("sq").value.trim().replace(/^@/,"").toLowerCase();const t=getU().find(x=>x.username.toLowerCase()===q);if(!t||t.username.toLowerCase()===me.username.toLowerCase())return alert("Не найдено");document.getElementById("sq").value="";opDlg(t)}
+function opDlg(p){pt=p;document.getElementById("dt").innerHTML="<b>"+p.nickname+"</b>"+bdg(p.nickname,p.username);sw("s5");loadM();if(tmr)clearInterval(tmr);tmr=setInterval(loadM,1000)}
+function loadM(){if(!pt)return;const box=document.getElementById("ms"),a=me.username.toLowerCase(),b=pt.username.toLowerCase();box.innerHTML="";getM().filter(m=>(m.s===a&&m.r===b)||(m.s===b&&m.r===a)).forEach(m=>{const d=document.createElement("div");d.className="b "+(m.s===a?"me":"th");d.textContent=m.t;box.appendChild(d)});box.scrollTop=box.scrollHeight}
+function snd(){const i=document.getElementById("mi"),t=i.value.trim();if(!t||!pt)return;i.value="";const all=getM();all.push({s:me.username.toLowerCase(),r:pt.username.toLowerCase(),t});localStorage.setItem("cg_m",JSON.stringify(all));loadM()}
+function meInfo(){document.getElementById("pm-av").textContent=me.nickname.toUpperCase();document.getElementById("pm-nm").innerHTML=me.nickname+bdg(me.nickname,me.username);document.getElementById("pm-un").textContent="@"+me.username;document.getElementById("pm-ph").textContent=me.phone;document.getElementById("pm-st").innerHTML=isCr(me.nickname,me.username)?'<span class="bdg">🍒 creator</span>':'Пользователь';document.getElementById("pm").classList.add("open")}
+function out(){if(tmr)clearInterval(tmr);localStorage.removeItem("cg_cur");sw("s1")}
+window.onload=()=>{const s=localStorage.getItem("cg_cur");if(s){me=JSON.parse(s);opCh()}};
 </script>
 </body>
 </html>
+
